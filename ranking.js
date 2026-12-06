@@ -1,0 +1,11 @@
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getDatabase,ref,onValue,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+const config={apiKey:'AIzaSyBfxcoXXc7bYcD5CeisNIqyeaVvLHrcMec',authDomain:'kts-indefinido-quest.firebaseapp.com',projectId:'kts-indefinido-quest',storageBucket:'kts-indefinido-quest.firebasestorage.app',messagingSenderId:'181900856316',appId:'1:181900856316:web:5816ec79c2a26ec2f04079',databaseURL:'https://kts-indefinido-quest-default-rtdb.europe-west1.firebasedatabase.app'};
+const status=document.getElementById('ranking-status'),list=document.getElementById('ranking-list');
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app);let uid=null,stop=null;
+function progress(){try{const s=JSON.parse(localStorage.getItem('indefinido-kts-v1'));if(!s||!s.nick)return null;return {nickname:s.nick.slice(0,24),xp:s.xp,level:s.step>=28?8:1+[6,9,13,16,24,26].filter(n=>s.step>=n).length,finished:s.phase==='done'}}catch{return null}}
+async function sync(){const p=progress();if(!uid||!p)return;try{await runTransaction(ref(db,'leaderboard/'+uid),old=>{if(old&&(old.finished&&!p.finished||old.xp>p.xp))return;return p});}catch(e){status.textContent='Rangliste: Speichern fehlgeschlagen ('+e.code+').'}}
+window.addEventListener('quest-progress',sync);
+onAuthStateChanged(auth,user=>{if(stop){stop();stop=null}uid=user?.uid||null;if(!uid)return;stop=onValue(ref(db,'leaderboard'),snap=>{const rows=Object.values(snap.val()||{}).filter(x=>x&&typeof x.nickname==='string').sort((a,b)=>Number(b.finished)-Number(a.finished)||b.level-a.level||b.xp-a.xp||a.nickname.localeCompare(b.nickname));list.replaceChildren();for(const p of rows){const li=document.createElement('li');li.textContent=p.nickname+' · '+(p.finished?'Endboss besiegt':'Welt '+p.level)+' · '+p.xp+' XP';list.append(li)}status.textContent=rows.length?'Live-Rangliste · '+rows.length+' Spieler':'Noch keine Spieler in der Rangliste.'},e=>{status.textContent='Rangliste nicht verfügbar ('+e.code+').'});sync()});
+signInAnonymously(auth).catch(e=>{status.textContent='Online-Anmeldung fehlgeschlagen ('+e.code+'). Einzelspiel bleibt verfügbar.'});
