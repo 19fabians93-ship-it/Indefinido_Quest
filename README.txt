@@ -1,1 +1,2 @@
-KTS Edition 2.0 Beta. Alle Dateien in Repository-Wurzel hochladen. Firebase-Regeln unverändert. Lokale Spielstände bleiben erhalten. Sound optional. Einstellungen gelten lokal. Keine kostenpflichtigen Dienste erforderlich.
+KTS Edition 2.1
+Upload all files to the existing GitHub repository. Firebase configuration unchanged.
