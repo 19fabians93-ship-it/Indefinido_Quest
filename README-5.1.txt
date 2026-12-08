@@ -1,0 +1,1 @@
+Version 5.1: Musik und Memes direkt in game.js eingebettet, Audio-Fallback, keine Sprachausgabe. Alle Dateien im Repository-Stamm ersetzen. Ursprünglicher Link bleibt gleich. Lokaler Speicherschlüssel unverändert. Browser-Test ausstehend.
